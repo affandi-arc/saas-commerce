@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  app:
+    container_name: ecommerce-app
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: prod
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgres://postgres:postgres@db:5432/ecommerce
+      - MIDTRANS_IS_PRODUCTION=false
+    depends_on:
+      - db
+    networks:
+      - app-net
+
+  db:
+    image: postgres:17-alpine
+    container_name: ecommerce-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: ecommerce
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - app-net
+
+volumes:
+  db-data: {}
+
+networks:
+  app-net:
+    driver: bridge

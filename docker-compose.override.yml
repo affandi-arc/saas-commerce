@@ -1,0 +1,20 @@
+services:
+  app:
+    build:
+      target: dev
+    volumes:
+      - .:/usr/src/app
+      - cargo-cache:/usr/local/cargo/registry
+      - target-cache:/usr/src/app/target
+    command: ["cargo", "watch", "-q", "-x", "run"]
+    environment:
+      - RUST_LOG=debug
+      - APP_ENVIRONMENT=development
+      # Pastikan ini sesuai dengan kredensial di service db
+      - DATABASE_URL=postgres://postgres:postgres@db:5432/ecommerce
+    ports:
+      - "8000:8000"
+
+volumes:
+  cargo-cache:
+  target-cache:
